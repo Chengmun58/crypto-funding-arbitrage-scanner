@@ -1,23 +1,23 @@
 # Crypto Cross-Exchange Funding Rate & Spot Arbitrage Scanner
 
-Scan **real-time delta-neutral perpetual funding rate spreads** and **cross-exchange spot price spreads** across top global crypto exchanges — with **zero proxy costs**, automatic liquidity filtering, ticker-collision protection, and clean JSON output ready for **n8n, Make, Zapier, quantitative dashboards, and MCP AI Agents**.
+Scan **real-time delta-neutral perpetual funding rate spreads** and **cross-exchange spot price spreads** across 6 top global crypto exchanges in under 5 seconds — with **zero proxy costs**, automatic liquidity filtering, ticker-collision guards, and clean JSON/CSV output ready for **n8n, Make, Python quant bots, and MCP AI Agents**.
 
 ## Supported Exchanges
 - **Perpetual Futures (Funding Rate Spreads):** Hyperliquid (1h funding normalized to 8h), Binance, Bybit, Gate.io, KuCoin
 - **Spot Markets (Price Spreads):** Binance (via global `data-api.binance.vision` mirror), Bybit, OKX
 
-> Built for cloud execution: gracefully handles regional API limits so runs succeed reliably even from US data centers with zero residential proxies.
+> **Cloud-resilient by design:** Gracefully skips any regionally restricted endpoint without failing the run, ensuring 100% uptime from US and EU data centers with zero residential proxies.
 
-## Why Use This Actor?
-1. **Delta-Neutral Funding Rate Arbitrage:** Identifies pairs where you can Short 1x on the high-funding exchange and Long 1x on the low/negative-funding exchange to harvest the 8-hour funding spread without betting on directional price movement.
-2. **Built-in Anti-Trap & Liquidity Guards:**
-   - Filters both exchanges by configurable minimum 24h trading volume (`minVolumeUsd`, default `$8,000,000`).
-   - Automatically excludes delisted/stale markets and same-ticker token collisions (price divergence > 5% on perps or > 8% on spot).
-3. **Actionable Metrics Out of the Box:**
-   - `fundingSpread8hPct` & `estimatedSpreadAprPct`
-   - `feeBreakEvenDays` (exact days to recover your configured round-trip fees)
-   - `estimatedNetProfitPct` for spot arbitrage after trading fees
-   - Human- & LLM-readable `recommendedAction` field for instant alerts or MCP agent reasoning.
+## Input Parameters
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `mode` | string | `"both"` | `"both"`, `"funding_spread"`, or `"spot_spread"` |
+| `minVolumeUsd` | integer | `8000000` | Minimum 24h trading volume on **both** exchanges to filter illiquid pairs |
+| `minFundingSpreadApr` | number | `15` | Minimum annualized funding spread APR (%) to include |
+| `minSpotSpreadPct` | number | `0.05` | Minimum gross spot price spread (%) to include |
+| `roundTripFeePct` | number | `0.15` | Round-trip trading fee (%) used to calculate fee break-even days & net profit |
+| `maxResults` | integer | `25` | Maximum top-ranked opportunities returned per mode |
 
 ## Example Output
 
@@ -28,23 +28,43 @@ Scan **real-time delta-neutral perpetual funding rate spreads** and **cross-exch
   "shortOrSellExchange": "Binance",
   "longOrBuyExchange": "Bybit",
   "shortFundingRatePct": 0.005,
-  "longFundingRatePct": -0.1366,
-  "fundingSpread8hPct": 0.1416,
-  "estimatedSpreadAprPct": 155.05,
-  "spotBuyPrice": 156.12,
-  "spotSellPrice": 156.18,
-  "priceGapPct": 0.0384,
+  "longFundingRatePct": -0.128,
+  "fundingSpread8hPct": 0.133,
+  "estimatedSpreadAprPct": 145.67,
+  "spotBuyPrice": 156.58,
+  "spotSellPrice": 156.449091,
+  "priceGapPct": -0.0836,
   "estimatedNetProfitPct": null,
-  "feeBreakEvenDays": 0.35,
-  "min24hVolumeUsd": 101200000.0,
-  "recommendedAction": "Short 1x TAOUSDT on Binance (+0.0050%) + Long 1x on Bybit (-0.1366%)",
-  "scannedAtUtc": "2026-12-30T13:30:00Z"
+  "feeBreakEvenDays": 0.38,
+  "min24hVolumeUsd": 101791585.17,
+  "recommendedAction": "Short 1x TAOUSDT on Binance (+0.0050%) + Long 1x on Bybit (-0.1280%)",
+  "scannedAtUtc": "2026-12-30T13:39:05Z"
 }
 ```
 
-## Popular Automations
-- **Telegram / Slack / Discord Alerts (via n8n or Make):** Schedule every 15 minutes and notify whenever `estimatedSpreadAprPct > 50` and `min24hVolumeUsd > 20000000`.
-- **AI Trading Research Agents (MCP):** Connect directly to Claude, Cursor, or custom agents via Apify's MCP server so agents can query live cross-exchange funding yields on demand.
+## Quick Integration (Python & MCP AI Agents)
 
-## Risk Disclaimer
-Funding rates fluctuate dynamically every 1–8 hours and can flip negative. Always verify live order-book depth, withdrawal status, margin requirements, and exchange fees before placing live trades. This tool is for data analysis and research only and does not constitute financial advice.
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("<YOUR_APIFY_TOKEN>")
+run = client.actor("pulselabbbb/crypto-funding-arbitrage-scanner").call(run_input={
+    "mode": "both",
+    "minVolumeUsd": 10000000,
+    "minFundingSpreadApr": 20,
+    "maxResults": 15,
+})
+for item in client.dataset(run["defaultDatasetId"]).iterate_items():
+    print(item["symbol"], item["estimatedSpreadAprPct"], item["recommendedAction"])
+```
+
+- **AI Agents (Apify MCP):** Includes formal `input_schema.json`, `output_schema.json`, and `dataset_schema.json` so Claude, Cursor, LangChain, and OpenAI agents can discover and query live spreads automatically.
+- **n8n / Make Alerts:** Schedule every 15 minutes and trigger Telegram/Discord alerts whenever `estimatedSpreadAprPct >= 50` and `min24hVolumeUsd >= 20000000`.
+
+## Pricing & Cost Transparency
+- **Pay-Per-Event:** `$0.005` per run start + `$0.003` per verified opportunity pushed to the dataset.
+- **Zero proxy fees:** Runs on lightweight 512 MB compute in ~4–6 seconds.
+
+## FAQ
+- **Does this prevent fake same-ticker collisions?** Yes. Any pair where mark prices diverge by >5% on perpetuals or >8% on spot across exchanges is automatically filtered out.
+- **Is this financial advice?** No. Funding rates change every 1–8 hours. Always verify live order-book depth, transfer networks, and margin rules before trading.

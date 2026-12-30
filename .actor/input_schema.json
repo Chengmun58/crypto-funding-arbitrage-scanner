@@ -1,0 +1,67 @@
+{
+  "title": "Crypto Cross-Exchange Arbitrage Scanner Input",
+  "description": "Configure exchanges, liquidity thresholds, and arbitrage modes for real-time scanning across Binance, Bybit, Gate.io, KuCoin, and OKX.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Scan Mode",
+      "type": "string",
+      "description": "Choose whether to scan cross-exchange perpetual funding rate spreads, spot price spreads, or both.",
+      "enum": ["both", "funding_spread", "spot_spread"],
+      "enumTitles": [
+        "Both Funding Rate & Spot Arbitrage (Recommended)",
+        "Cross-Exchange Perpetual Funding Rate Spreads Only",
+        "Cross-Exchange Spot Price Spreads Only"
+      ],
+      "default": "both",
+      "prefill": "both",
+      "editor": "select"
+    },
+    "minVolumeUsd": {
+      "title": "Minimum 24h Volume per Exchange (USD)",
+      "type": "integer",
+      "description": "Filter out illiquid coins and delisted pairs. Both exchanges must exceed this 24h quote volume.",
+      "default": 8000000,
+      "prefill": 8000000,
+      "minimum": 500000,
+      "maximum": 500000000
+    },
+    "minFundingSpreadApr": {
+      "title": "Minimum Annualized Funding Spread APR (%)",
+      "type": "number",
+      "description": "Only return perpetual funding arbitrage pairs whose annualized spread APR exceeds this percentage.",
+      "default": 15,
+      "prefill": 15,
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "minSpotSpreadPct": {
+      "title": "Minimum Gross Spot Spread (%)",
+      "type": "number",
+      "description": "Only return spot arbitrage opportunities whose gross price spread exceeds this percentage.",
+      "default": 0.05,
+      "prefill": 0.05,
+      "minimum": 0,
+      "maximum": 5
+    },
+    "roundTripFeePct": {
+      "title": "Estimated Round-Trip Trading Fee (%)",
+      "type": "number",
+      "description": "Used to calculate realistic fee break-even days for funding arbitrage and net profit % for spot arbitrage.",
+      "default": 0.15,
+      "prefill": 0.15,
+      "minimum": 0,
+      "maximum": 2
+    },
+    "maxResults": {
+      "title": "Maximum Results per Mode",
+      "type": "integer",
+      "description": "Maximum number of top-ranked opportunities returned for each scan mode.",
+      "default": 25,
+      "prefill": 25,
+      "minimum": 1,
+      "maximum": 200
+    }
+  }
+}

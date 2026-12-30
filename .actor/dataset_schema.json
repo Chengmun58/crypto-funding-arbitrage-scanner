@@ -1,0 +1,56 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "opportunityType": { "type": "string", "title": "Type" },
+      "symbol": { "type": "string", "title": "Symbol" },
+      "shortOrSellExchange": { "type": "string", "title": "Short / Sell Exchange" },
+      "longOrBuyExchange": { "type": "string", "title": "Long / Buy Exchange" },
+      "shortFundingRatePct": { "type": ["number", "null"], "title": "Short Funding (8h %)" },
+      "longFundingRatePct": { "type": ["number", "null"], "title": "Long Funding (8h %)" },
+      "fundingSpread8hPct": { "type": ["number", "null"], "title": "8h Spread (%)" },
+      "estimatedSpreadAprPct": { "type": ["number", "null"], "title": "Spread APR (%)" },
+      "priceGapPct": { "type": "number", "title": "Price Gap (%)" },
+      "estimatedNetProfitPct": { "type": ["number", "null"], "title": "Est. Net Spot Profit (%)" },
+      "feeBreakEvenDays": { "type": ["number", "null"], "title": "Fee Break-Even (Days)" },
+      "min24hVolumeUsd": { "type": "number", "title": "Min 24h Volume ($)" },
+      "recommendedAction": { "type": "string", "title": "Action Summary" },
+      "scannedAtUtc": { "type": "string", "title": "Scanned At (UTC)" }
+    },
+    "required": ["opportunityType", "symbol", "shortOrSellExchange", "longOrBuyExchange", "min24hVolumeUsd", "scannedAtUtc"]
+  },
+  "views": {
+    "overview": {
+      "title": "Arbitrage Opportunities Overview",
+      "transformation": {
+        "fields": [
+          "opportunityType",
+          "symbol",
+          "recommendedAction",
+          "estimatedSpreadAprPct",
+          "fundingSpread8hPct",
+          "priceGapPct",
+          "feeBreakEvenDays",
+          "min24hVolumeUsd",
+          "scannedAtUtc"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "opportunityType": { "label": "Mode", "format": "text" },
+          "symbol": { "label": "Pair", "format": "text" },
+          "recommendedAction": { "label": "Arbitrage Setup", "format": "text" },
+          "estimatedSpreadAprPct": { "label": "Spread APR %", "format": "number" },
+          "fundingSpread8hPct": { "label": "8h Spread %", "format": "number" },
+          "priceGapPct": { "label": "Price Gap %", "format": "number" },
+          "feeBreakEvenDays": { "label": "Fee BE (Days)", "format": "number" },
+          "min24hVolumeUsd": { "label": "Min 24h Vol ($)", "format": "number" },
+          "scannedAtUtc": { "label": "Timestamp (UTC)", "format": "text" }
+        }
+      }
+    }
+  }
+}

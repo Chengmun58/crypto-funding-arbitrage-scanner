@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output schema of Crypto Cross-Exchange Arbitrage Scanner",
+  "description": "Structured cross-exchange perpetual funding rate arbitrage and spot spread opportunities saved to the default dataset.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Arbitrage Opportunities",
+      "description": "Dataset items containing verified cross-exchange funding rate and spot arbitrage setups.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

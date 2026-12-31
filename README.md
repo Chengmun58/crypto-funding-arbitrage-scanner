@@ -1,4 +1,6 @@
-# Crypto Cross-Exchange Funding Rate & Spot Arbitrage Scanner
+# Crypto Arbitrage & Funding Rate Scanner (6 Exchanges)
+
+<p align="left"><img src="https://chengmun58.github.io/pulselab-studio-portfolio/icons/crypto-arb.png" alt="Crypto Arbitrage & Funding Rate Scanner (6 Exchanges)" width="72" height="72" style="border-radius:14px;" /></p>
 
 Scan **real-time delta-neutral perpetual funding rate spreads** and **cross-exchange spot price spreads** across 6 top global crypto exchanges in under 5 seconds — with **zero proxy costs**, automatic liquidity filtering, ticker-collision guards, and clean JSON/CSV output ready for **n8n, Make, Python quant bots, and MCP AI Agents**.
 
@@ -62,7 +64,7 @@ for item in client.dataset(run["defaultDatasetId"]).iterate_items():
 - **n8n / Make Alerts:** Schedule every 15 minutes and trigger Telegram/Discord alerts whenever `estimatedSpreadAprPct >= 50` and `min24hVolumeUsd >= 20000000`.
 
 ## Pricing & Cost Transparency
-- **Pay-Per-Event:** `$0.005` per run start + `$0.003` per verified opportunity pushed to the dataset.
+- **Zero Start Fee (Pay-Per-Result):** `$0.00` start fee + `$0.002` per verified arbitrage opportunity returned (`$2` per 1,000 signals). Built-in `$2` default max-charge safety cap. If 0 opportunities match your filters, you pay `$0`.
 - **Zero proxy fees:** Runs on lightweight 512 MB compute in ~4–6 seconds.
 
 ## FAQ

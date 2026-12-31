@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "crypto-funding-arbitrage-scanner",
-  "title": "Crypto Cross-Exchange Funding Rate & Spot Arbitrage Scanner",
+  "title": "Crypto Arbitrage & Funding Rate Scanner (6 Exchanges)",
   "description": "Scan real-time delta-neutral perpetual funding rate spreads and spot arbitrage opportunities across Binance, Bybit, Gate.io, KuCoin, and OKX. Zero proxy cost, liquidity-filtered, AI Agent & MCP ready.",
   "version": "1.0",
   "buildTag": "latest",
